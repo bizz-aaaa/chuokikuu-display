@@ -10,33 +10,160 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as GiveRouteImport } from './routes/give'
+import { Route as GuestDashboardRouteImport } from './routes/guest-dashboard'
+import { Route as RmRouteImport } from './routes/rm'
+import { Route as RmIndexRouteImport } from './routes/rm/index'
+import { Route as RmCategoriesRouteImport } from './routes/rm/categories'
+import { Route as RmReportsRouteImport } from './routes/rm/reports'
+import { Route as RmOfferingsBulkUploadRouteImport } from './routes/rm/offerings/bulk-upload'
+import { Route as RmOfferingsNewRouteImport } from './routes/rm/offerings/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GiveRoute = GiveRouteImport.update({
+  id: '/give',
+  path: '/give',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuestDashboardRoute = GuestDashboardRouteImport.update({
+  id: '/guest-dashboard',
+  path: '/guest-dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RmRoute = RmRouteImport.update({
+  id: '/rm',
+  path: '/rm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RmIndexRoute = RmIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => RmRoute,
+} as any)
+const RmCategoriesRoute = RmCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => RmRoute,
+} as any)
+const RmReportsRoute = RmReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => RmRoute,
+} as any)
+const RmOfferingsBulkUploadRoute = RmOfferingsBulkUploadRouteImport.update({
+  id: '/offerings/bulk-upload',
+  path: '/offerings/bulk-upload',
+  getParentRoute: () => RmRoute,
+} as any)
+const RmOfferingsNewRoute = RmOfferingsNewRouteImport.update({
+  id: '/offerings/new',
+  path: '/offerings/new',
+  getParentRoute: () => RmRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/dashboard': typeof DashboardRoute
+  '/give': typeof GiveRoute
+  '/guest-dashboard': typeof GuestDashboardRoute
+  '/rm': typeof RmRouteWithChildren
+  '/rm/categories': typeof RmCategoriesRoute
+  '/rm/reports': typeof RmReportsRoute
+  '/rm/': typeof RmIndexRoute
+  '/rm/offerings/bulk-upload': typeof RmOfferingsBulkUploadRoute
+  '/rm/offerings/new': typeof RmOfferingsNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/dashboard': typeof DashboardRoute
+  '/give': typeof GiveRoute
+  '/guest-dashboard': typeof GuestDashboardRoute
+  '/rm/categories': typeof RmCategoriesRoute
+  '/rm/reports': typeof RmReportsRoute
+  '/rm': typeof RmIndexRoute
+  '/rm/offerings/bulk-upload': typeof RmOfferingsBulkUploadRoute
+  '/rm/offerings/new': typeof RmOfferingsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/dashboard': typeof DashboardRoute
+  '/give': typeof GiveRoute
+  '/guest-dashboard': typeof GuestDashboardRoute
+  '/rm': typeof RmRouteWithChildren
+  '/rm/categories': typeof RmCategoriesRoute
+  '/rm/reports': typeof RmReportsRoute
+  '/rm/': typeof RmIndexRoute
+  '/rm/offerings/bulk-upload': typeof RmOfferingsBulkUploadRoute
+  '/rm/offerings/new': typeof RmOfferingsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/give'
+    | '/guest-dashboard'
+    | '/rm'
+    | '/rm/categories'
+    | '/rm/reports'
+    | '/rm/'
+    | '/rm/offerings/bulk-upload'
+    | '/rm/offerings/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/give'
+    | '/guest-dashboard'
+    | '/rm/categories'
+    | '/rm/reports'
+    | '/rm'
+    | '/rm/offerings/bulk-upload'
+    | '/rm/offerings/new'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/give'
+    | '/guest-dashboard'
+    | '/rm'
+    | '/rm/categories'
+    | '/rm/reports'
+    | '/rm/'
+    | '/rm/offerings/bulk-upload'
+    | '/rm/offerings/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
+  DashboardRoute: typeof DashboardRoute
+  GiveRoute: typeof GiveRoute
+  GuestDashboardRoute: typeof GuestDashboardRoute
+  RmRoute: typeof RmRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,22 +175,114 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/give': {
+      id: '/give'
+      path: '/give'
+      fullPath: '/give'
+      preLoaderRoute: typeof GiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guest-dashboard': {
+      id: '/guest-dashboard'
+      path: '/guest-dashboard'
+      fullPath: '/guest-dashboard'
+      preLoaderRoute: typeof GuestDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rm': {
+      id: '/rm'
+      path: '/rm'
+      fullPath: '/rm'
+      preLoaderRoute: typeof RmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rm/': {
+      id: '/rm/'
+      path: '/'
+      fullPath: '/rm/'
+      preLoaderRoute: typeof RmIndexRouteImport
+      parentRoute: typeof RmRoute
+    }
+    '/rm/categories': {
+      id: '/rm/categories'
+      path: '/categories'
+      fullPath: '/rm/categories'
+      preLoaderRoute: typeof RmCategoriesRouteImport
+      parentRoute: typeof RmRoute
+    }
+    '/rm/reports': {
+      id: '/rm/reports'
+      path: '/reports'
+      fullPath: '/rm/reports'
+      preLoaderRoute: typeof RmReportsRouteImport
+      parentRoute: typeof RmRoute
+    }
+    '/rm/offerings/bulk-upload': {
+      id: '/rm/offerings/bulk-upload'
+      path: '/offerings/bulk-upload'
+      fullPath: '/rm/offerings/bulk-upload'
+      preLoaderRoute: typeof RmOfferingsBulkUploadRouteImport
+      parentRoute: typeof RmRoute
+    }
+    '/rm/offerings/new': {
+      id: '/rm/offerings/new'
+      path: '/offerings/new'
+      fullPath: '/rm/offerings/new'
+      preLoaderRoute: typeof RmOfferingsNewRouteImport
+      parentRoute: typeof RmRoute
+    }
   }
 }
 
+interface RmRouteChildren {
+  RmCategoriesRoute: typeof RmCategoriesRoute
+  RmReportsRoute: typeof RmReportsRoute
+  RmIndexRoute: typeof RmIndexRoute
+  RmOfferingsBulkUploadRoute: typeof RmOfferingsBulkUploadRoute
+  RmOfferingsNewRoute: typeof RmOfferingsNewRoute
+}
+
+const RmRouteChildren: RmRouteChildren = {
+  RmCategoriesRoute: RmCategoriesRoute,
+  RmReportsRoute: RmReportsRoute,
+  RmIndexRoute: RmIndexRoute,
+  RmOfferingsBulkUploadRoute: RmOfferingsBulkUploadRoute,
+  RmOfferingsNewRoute: RmOfferingsNewRoute,
+}
+
+const RmRouteWithChildren = RmRoute._addFileChildren(RmRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
+  DashboardRoute: DashboardRoute,
+  GiveRoute: GiveRoute,
+  GuestDashboardRoute: GuestDashboardRoute,
+  RmRoute: RmRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
+import type { createStart } from '@tanstack/react-start'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

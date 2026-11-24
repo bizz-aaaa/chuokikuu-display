@@ -44,6 +44,131 @@ export type Database = {
         }
         Relationships: []
       }
+      badges: {
+        Row: {
+          created_at: string
+          description: string | null
+          icon: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      church_settings: {
+        Row: {
+          annual_goal: number
+          best_group_id: string | null
+          best_group_name: string | null
+          best_group_percentage: number | null
+          created_at: string
+          id: string
+          year: number
+        }
+        Insert: {
+          annual_goal?: number
+          best_group_id?: string | null
+          best_group_name?: string | null
+          best_group_percentage?: number | null
+          created_at?: string
+          id?: string
+          year: number
+        }
+        Update: {
+          annual_goal?: number
+          best_group_id?: string | null
+          best_group_name?: string | null
+          best_group_percentage?: number | null
+          created_at?: string
+          id?: string
+          year?: number
+        }
+        Relationships: []
+      }
+      contributions: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          method: string | null
+          project_id: string | null
+          reference: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          method?: string | null
+          project_id?: string | null
+          reference?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string | null
+          project_id?: string | null
+          reference?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contributions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      groups: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          leader_id: string | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          leader_id?: string | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          leader_id?: string | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       members: {
         Row: {
           created_at: string
@@ -68,6 +193,33 @@ export type Database = {
           member_code?: string
           phone_number?: string
           zone_or_group?: string | null
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          message: string | null
+          read: boolean
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message?: string | null
+          read?: boolean
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string | null
+          read?: boolean
+          title?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -134,6 +286,30 @@ export type Database = {
         }
         Relationships: []
       }
+      pledges: {
+        Row: {
+          created_at: string
+          id: string
+          pledge_amount: number
+          user_id: string
+          year: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          pledge_amount?: number
+          user_id: string
+          year: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          pledge_amount?: number
+          user_id?: string
+          year?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           active: boolean
@@ -179,6 +355,42 @@ export type Database = {
           total_contributed?: number | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      projects: {
+        Row: {
+          collected_amount: number
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          owner_id: string | null
+          status: string
+          target_amount: number
+          updated_at: string
+        }
+        Insert: {
+          collected_amount?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          owner_id?: string | null
+          status?: string
+          target_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          collected_amount?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          owner_id?: string | null
+          status?: string
+          target_amount?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -316,6 +528,35 @@ export type Database = {
           },
         ]
       }
+      user_badges: {
+        Row: {
+          badge_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          badge_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          badge_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_badges_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -346,6 +587,7 @@ export type Database = {
         Args: { _approve: boolean; _tx: string }
         Returns: undefined
       }
+      get_public_dashboard: { Args: never; Returns: Json }
       has_any_role: {
         Args: { _roles: string[]; _user_id: string }
         Returns: boolean
