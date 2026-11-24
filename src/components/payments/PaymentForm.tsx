@@ -512,7 +512,6 @@ const PaymentForm = ({ userId = null, isSimulated = false }: PaymentFormProps) =
       </AnimatePresence>
 
       <OfferingSplit split={split} onChange={setSplit} otherLabel={referenceOther} onOtherLabel={setReferenceOther} disabled={paymentState !== "form"} />
-      <p className="text-xs text-white/50 -mt-2">Min TZS 500 — Max 3,000,000</p>
 
       <button
         type="button"
