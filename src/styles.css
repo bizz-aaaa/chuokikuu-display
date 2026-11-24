@@ -291,3 +291,18 @@
   .font-display { font-family: var(--font-display); }
   .font-body { font-family: var(--font-body); }
 }
+
+/* Treasury workspace (scoped) */
+@keyframes rise-in { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: none; } }
+@utility rise-in { animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility glass-card {
+  border-radius: 1.25rem;
+  border: 1px solid color-mix(in oklab, var(--color-border) 60%, transparent);
+  background: color-mix(in oklab, var(--color-card) 75%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-card);
+}
+body:has(.treasury-shell) [data-vaul-overlay],
+body:has(.treasury-shell) [vaul-overlay] { backdrop-filter: blur(8px); background: hsl(220 30% 10% / 0.45); }
+
+.treasury-sheet .treasury-panel { border-radius: 1.25rem; }

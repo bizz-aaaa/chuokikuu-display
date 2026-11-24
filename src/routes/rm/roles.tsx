@@ -20,9 +20,9 @@ export const Route = createFileRoute("/rm/roles")({
 });
 
 const ROLES = [
-  { key: "head_treasurer", label: "Mhazini Mkuu" },
-  { key: "assistant_treasurer", label: "Msaidizi wa Mhazini" },
-  { key: "auditor", label: "Mkaguzi" },
+  { key: "head_treasurer", label: "Head Treasurer" },
+  { key: "assistant_treasurer", label: "Assistant Treasurer" },
+  { key: "auditor", label: "Auditor" },
   { key: "admin", label: "Admin" },
   { key: "super_admin", label: "Super Admin" },
 ];
@@ -50,29 +50,28 @@ function RolesPage() {
     return s ? users.filter((u) => u.full_name.toLowerCase().includes(s) || (u.phone ?? "").includes(s.replace(/^0/, ""))) : users;
   }, [users, q]);
 
-  if (!isAdmin) return <p className="text-muted-foreground">Ukurasa huu ni wa Admin tu.</p>;
+  if (!isAdmin) return <p className="text-muted-foreground">Admins only.</p>;
 
   const toggle = async (u: UserRow, role: string, grant: boolean) => {
     setBusy(u.id + role);
     const { error } = await db().rpc("admin_set_role", { _user: u.id, _role: role, _grant: grant });
     setBusy(null);
     if (error) return toast.error(error.message);
-    toast.success(grant ? "Jukumu limetolewa" : "Jukumu limeondolewa");
+    toast.success(grant ? "Role granted" : "Role removed");
     qc.invalidateQueries({ queryKey: ["admin-users"] });
   };
 
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">Majukumu ya Watumiaji</h1>
-        <p className="text-sm text-muted-foreground">Tafuta mtu kwa jina au namba ya simu, kisha weka alama kwenye jukumu. Mtu lazima awe amejisajili kwanza.</p>
+        <p className="text-sm text-muted-foreground">Search by name or phone, then tick a role. The person must have signed up first.</p>
       </div>
-      <Input placeholder="Tafuta jina au namba (mf. 0712...)" value={q} onChange={(e) => setQ(e.target.value)} className="max-w-sm" />
-      {isLoading ? <p className="text-muted-foreground">Inapakia...</p> : (
+      <Input placeholder="Search name or phone (e.g. 0712...)" value={q} onChange={(e) => setQ(e.target.value)} className="max-w-sm" />
+      {isLoading ? <p className="text-muted-foreground">Loading...</p> : (
         <div className="overflow-x-auto rounded-lg border">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-left">
-              <tr><th className="p-3">Mtumiaji</th>{ROLES.map((r) => <th key={r.key} className="p-3 text-center">{r.label}</th>)}</tr>
+              <tr><th className="p-3">User</th>{ROLES.map((r) => <th key={r.key} className="p-3 text-center">{r.label}</th>)}</tr>
             </thead>
             <tbody>
               {list.map((u) => (
@@ -80,21 +79,21 @@ function RolesPage() {
                   <td className="p-3">
                     <div className="font-medium">{u.full_name || "—"}</div>
                     <div className="text-xs text-muted-foreground">{u.phone ? `0${u.phone.slice(3)}` : "—"}</div>
-                    {u.roles.length === 0 && <Badge variant="secondary" className="mt-1">Mshiriki</Badge>}
+                    {u.roles.length === 0 && <Badge variant="secondary" className="mt-1">Member</Badge>}
                   </td>
                   {ROLES.map((r) => {
                     const has = u.roles.includes(r.key);
                     const locked = (r.key === "super_admin" && !isSuper) || (u.id === me?.userId && (r.key === "admin" || r.key === "super_admin"));
                     return (
                       <td key={r.key} className="p-3 text-center">
-                        <Checkbox aria-label={`${r.label} kwa ${u.full_name}`} checked={has} disabled={locked || busy === u.id + r.key}
+                        <Checkbox aria-label={`${r.label} for ${u.full_name}`} checked={has} disabled={locked || busy === u.id + r.key}
                           onCheckedChange={(v) => toggle(u, r.key, v === true)} />
                       </td>
                     );
                   })}
                 </tr>
               ))}
-              {list.length === 0 && <tr><td colSpan={ROLES.length + 1} className="p-6 text-center text-muted-foreground">Hakuna mtumiaji aliyepatikana.</td></tr>}
+              {list.length === 0 && <tr><td colSpan={ROLES.length + 1} className="p-6 text-center text-muted-foreground">No users found.</td></tr>}
             </tbody>
           </table>
         </div>
