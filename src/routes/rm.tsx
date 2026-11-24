@@ -64,7 +64,7 @@ function RmLayout() {
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl gradient-gold text-church-blue-dark shadow"><Wallet className="h-5 w-5" /></span>
           <div className="mr-auto leading-tight">
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">SDA Chuo Kikuu</p>
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Chu Kikuu SDA Church</p>
             <p className={`font-bold transition-all ${scrolled ? "text-base" : "text-lg"}`}>Treasury</p>
           </div>
           <Link to="/dashboard" className="flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-3 py-1.5 text-sm backdrop-blur hover:bg-muted"><ArrowLeft className="h-4 w-4" /><span className="hidden sm:inline">My dashboard</span></Link>

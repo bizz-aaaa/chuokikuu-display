@@ -33,7 +33,6 @@ const OfferingSplit = ({ split, onChange, otherLabel, onOtherLabel, disabled }: 
     <div>
       <div className="flex items-baseline justify-between mb-1.5">
         <label className="text-xs sm:text-sm font-semibold text-white">Split your contribution</label>
-        <span className="text-[11px] text-white/50">fill any amounts</span>
       </div>
       <div className="grid grid-cols-2 gap-2">
         {[...OFFERING_TYPES, "Other"].map((k) => (
