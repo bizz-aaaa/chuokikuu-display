@@ -1,9 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import vodacomAsset from "@/assets/networks/vodacom_logo.svg.asset.json";
-import airtelAsset from "@/assets/networks/airtel_logo.svg.asset.json";
-import yasAsset from "@/assets/networks/yas_logo.svg.asset.json";
-import halotelAsset from "@/assets/networks/halotel_logo.svg.asset.json";
 
 export interface MobileNetwork {
   /** Stable internal id (kept for backend compatibility) */
@@ -15,10 +11,10 @@ export interface MobileNetwork {
 }
 
 export const MOBILE_NETWORKS: MobileNetwork[] = [
-  { id: "mpesa", name: "Vodacom", logo: vodacomAsset.url },
-  { id: "tigopesa", name: "Mixx by Yas", logo: yasAsset.url },
-  { id: "airtel", name: "Airtel", logo: airtelAsset.url },
-  { id: "halopesa", name: "Halotel", logo: halotelAsset.url },
+  { id: "mpesa", name: "Vodacom", logo: "/networks/vodacom.svg" },
+  { id: "tigopesa", name: "Mixx by Yas", logo: "/networks/yas.svg" },
+  { id: "airtel", name: "Airtel", logo: "/networks/airtel.svg" },
+  { id: "halopesa", name: "Halotel", logo: "/networks/halotel.svg" },
 ];
 
 interface Props {

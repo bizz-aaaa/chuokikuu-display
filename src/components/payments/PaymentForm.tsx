@@ -6,6 +6,7 @@ import { getSession } from "@/lib/auth";
 
 import { cn } from "@/lib/utils";
 import confetti from "canvas-confetti";
+import OfferingSplit, { splitToReference, splitTotal, type SplitState } from "./OfferingSplit";
 import MobileNetworkSelector, { MOBILE_NETWORKS } from "./MobileNetworkSelector";
 
 type PaymentType = "mobile_money" | "bank";
@@ -43,19 +44,13 @@ interface PaymentFormProps {
   isSimulated?: boolean;
 }
 
-const REFERENCE_OPTIONS = [
-  { value: "Zaka", label: "Zaka" },
-  { value: "Sadaka", label: "Sadaka" },
-  { value: "RM", label: "RM" },
-  { value: "Other", label: "Other" },
-];
 
 const PaymentForm = ({ userId = null, isSimulated = false }: PaymentFormProps) => {
   const [paymentType, setPaymentType] = useState<PaymentType>("mobile_money");
   const [phone, setPhone] = useState("");
-  const [reference, setReference] = useState("");
+  const [split, setSplit] = useState<SplitState>({});
   const [referenceOther, setReferenceOther] = useState("");
-  const [amount, setAmount] = useState("");
+  const amount = String(splitTotal(split) || "");
   const [customerName, setCustomerName] = useState("");
   const [selectedMobileMethod, setSelectedMobileMethod] = useState<string | null>(null);
 
@@ -73,9 +68,6 @@ const PaymentForm = ({ userId = null, isSimulated = false }: PaymentFormProps) =
     setPhone(formatPhoneNumber(e.target.value));
   }, []);
 
-  const handleAmountChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setAmount(e.target.value.replace(/[^0-9]/g, ""));
-  }, []);
 
   const stopPolling = useCallback(() => {
     if (pollingRef.current !== null) {
@@ -150,9 +142,8 @@ const PaymentForm = ({ userId = null, isSimulated = false }: PaymentFormProps) =
     popupRef.current = null;
     setPaymentState("form");
     setPhone("");
-    setReference("");
+    setSplit({});
     setReferenceOther("");
-    setAmount("");
     setSelectedMobileMethod(null);
     setErrorMsg("");
     setSuccessSummary(null);
@@ -184,8 +175,7 @@ const PaymentForm = ({ userId = null, isSimulated = false }: PaymentFormProps) =
     }
   };
 
-  const finalReference =
-    reference === "Other" ? referenceOther.trim() : reference;
+  const finalReference = splitToReference(split, referenceOther);
 
   const handleSubmit = async () => {
     const numericAmount = parseInt(amount, 10);
@@ -194,12 +184,8 @@ const PaymentForm = ({ userId = null, isSimulated = false }: PaymentFormProps) =
       return;
     }
 
-    if (!reference) {
-      setErrorMsg("Please select a reference (Zaka, Sadaka, RM or Other)");
-      return;
-    }
-    if (reference === "Other" && !referenceOther.trim()) {
-      setErrorMsg("Please describe your reference");
+    if (Number(split.Other) > 0 && !referenceOther.trim()) {
+      setErrorMsg("Please name the 'Other' contribution");
       return;
     }
 
@@ -475,31 +461,6 @@ const PaymentForm = ({ userId = null, isSimulated = false }: PaymentFormProps) =
               />
             </div>
 
-            <div>
-              <label className="text-xs sm:text-sm font-semibold text-white">Reference</label>
-              <select
-                value={reference}
-                onChange={(e) => setReference(e.target.value)}
-                disabled={paymentState !== "form"}
-                className="w-full h-10 sm:h-11 mt-1 px-3 rounded-xl border-2 bg-white/95 text-slate-900 placeholder:text-slate-500 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/20 border-border/50 focus:border-gold disabled:opacity-60"
-              >
-                <option value="">-- Select reference --</option>
-                {REFERENCE_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
-              {reference === "Other" && (
-                <input
-                  type="text"
-                  value={referenceOther}
-                  onChange={(e) => setReferenceOther(e.target.value)}
-                  placeholder="Describe your reference"
-                  disabled={paymentState !== "form"}
-                  maxLength={100}
-                  className="w-full h-10 sm:h-11 mt-2 px-3 rounded-xl border-2 bg-white/95 text-slate-900 placeholder:text-slate-500 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/20 border-border/50 focus:border-gold disabled:opacity-60"
-                />
-              )}
-            </div>
 
             <div>
               <label className="text-xs sm:text-sm font-semibold text-white">Provider</label>
@@ -546,52 +507,12 @@ const PaymentForm = ({ userId = null, isSimulated = false }: PaymentFormProps) =
               />
             </div>
 
-            <div>
-              <label className="text-xs sm:text-sm font-semibold text-white">Reference</label>
-              <select
-                value={reference}
-                onChange={(e) => setReference(e.target.value)}
-                disabled={paymentState !== "form"}
-                className="w-full h-10 sm:h-11 mt-1 px-3 rounded-xl border-2 bg-white/95 text-slate-900 placeholder:text-slate-500 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/20 border-border/50 focus:border-gold disabled:opacity-60"
-              >
-                <option value="">-- Select reference --</option>
-                {REFERENCE_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
-              {reference === "Other" && (
-                <input
-                  type="text"
-                  value={referenceOther}
-                  onChange={(e) => setReferenceOther(e.target.value)}
-                  placeholder="Describe your reference"
-                  disabled={paymentState !== "form"}
-                  maxLength={100}
-                  className="w-full h-10 sm:h-11 mt-2 px-3 rounded-xl border-2 bg-white/95 text-slate-900 placeholder:text-slate-500 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/20 border-border/50 focus:border-gold disabled:opacity-60"
-                />
-              )}
-            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Amount */}
-      <div>
-        <label className="text-xs sm:text-sm font-semibold text-white">Amount (TZS)</label>
-        <div className="relative mt-1">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-medium">TZS</span>
-          <input
-            type="text"
-            value={amount ? formatCurrency(parseInt(amount, 10) || 0) : ""}
-            onChange={handleAmountChange}
-            placeholder="500"
-            disabled={paymentState !== "form"}
-            className="w-full h-10 sm:h-11 pl-12 pr-3 rounded-xl border-2 bg-white/95 text-slate-900 placeholder:text-slate-500 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/20 border-border/50 focus:border-gold disabled:opacity-60"
-            inputMode="numeric"
-          />
-        </div>
-        <p className="text-xs text-white/50 mt-1">Min TZS 500 — Max 3,000,000</p>
-      </div>
+      <OfferingSplit split={split} onChange={setSplit} otherLabel={referenceOther} onOtherLabel={setReferenceOther} disabled={paymentState !== "form"} />
+      <p className="text-xs text-white/50 -mt-2">Min TZS 500 — Max 3,000,000</p>
 
       <button
         type="button"
