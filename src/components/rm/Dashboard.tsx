@@ -53,12 +53,12 @@ export function RmDashboard() {
   return (
     <div className="space-y-5">
       <div className="rise-in flex flex-wrap items-center gap-2" style={{ animationDelay: "0ms" }}>
-        <div className="flex gap-1 overflow-x-auto rounded-full border border-border/60 bg-card/60 p-1 backdrop-blur">
+        <div className="grid w-full grid-cols-5 gap-1 rounded-full sm:flex sm:w-auto border border-border/60 bg-card/60 p-1 backdrop-blur">
           {[["today", "Today"], ["7d", "7 days"], ["month", "Month"], ["year", "Year"], ["custom", "Custom"]].map(([k, l]) => (
-            <button key={k} onClick={() => setPreset(k!)} className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-all ${preset === k ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}>{l}</button>
+            <button key={k} onClick={() => setPreset(k!)} className={`rounded-full px-1 py-1.5 text-xs font-medium sm:px-3.5 sm:text-sm transition-all ${preset === k ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}>{l}</button>
           ))}
         </div>
-        {preset === "custom" && <div className="flex gap-1">
+        {preset === "custom" && <div className="grid w-full grid-cols-2 gap-1 sm:flex sm:w-auto">
           <Input type="date" className="h-9 rounded-full" value={custom[0]} onChange={(e) => setCustom([e.target.value, custom[1]])} />
           <Input type="date" className="h-9 rounded-full" value={custom[1]} onChange={(e) => setCustom([custom[0], e.target.value])} />
         </div>}
@@ -78,7 +78,7 @@ export function RmDashboard() {
             </div>
             {isLoading ? <div className="h-64 animate-pulse rounded-xl bg-muted/50" /> : <>
               <TabsContent value="trend" className="h-64"><ResponsiveContainer><AreaChart data={trend}><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={COLORS[0]} stopOpacity={0.5} /><stop offset="100%" stopColor={COLORS[0]} stopOpacity={0} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} /><XAxis dataKey="date" fontSize={11} stroke="hsl(var(--muted-foreground))" /><YAxis fontSize={11} stroke="hsl(var(--muted-foreground))" /><Tooltip {...tip} /><Area type="monotone" dataKey="value" stroke={COLORS[0]} strokeWidth={2.5} fill="url(#g1)" /></AreaChart></ResponsiveContainer></TabsContent>
-              <TabsContent value="cat" className="grid h-64 grid-cols-2 gap-2">
+              <TabsContent value="cat" className="grid h-[32rem] grid-cols-1 gap-2 sm:h-64 sm:grid-cols-2">
                 <ResponsiveContainer><BarChart data={byCat}><XAxis dataKey="name" fontSize={10} stroke="hsl(var(--muted-foreground))" /><Tooltip {...tip} /><Bar dataKey="value" radius={[8, 8, 0, 0]}>{byCat.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Bar></BarChart></ResponsiveContainer>
                 <ResponsiveContainer><PieChart><Pie data={byCat} dataKey="value" nameKey="name" innerRadius={45} outerRadius={80} paddingAngle={3}>{byCat.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip {...tip} /></PieChart></ResponsiveContainer>
               </TabsContent>

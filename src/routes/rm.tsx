@@ -75,12 +75,12 @@ function RmLayout() {
           <h1 className="text-2xl font-bold sm:text-3xl">Good to see you 👋</h1>
           <p className="text-sm text-muted-foreground">Everything you need, one tap away.</p>
         </div>
-        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-5">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {actions.filter((a) => a.show).map((a, i) => (
-            <Link key={a.to} to={a.to} className="glass-card rise-in group min-w-[150px] snap-start p-4 transition-all hover:-translate-y-1 hover:shadow-lg" style={{ animationDelay: `${i * 50}ms` }}>
-              <span className={`mb-3 flex h-10 w-10 items-center justify-center rounded-2xl transition-transform group-hover:scale-110 ${a.accent}`}><a.icon className="h-5 w-5" /></span>
-              <p className="font-semibold">{a.label}</p>
-              <p className="text-xs text-muted-foreground">{a.hint}</p>
+            <Link key={a.to} to={a.to} className="glass-card rise-in group flex min-w-0 flex-col items-center justify-center gap-2 p-3 text-center shadow-lg transition-all hover:-translate-y-1 hover:shadow-xl active:scale-95 sm:items-start sm:p-4 sm:text-left" style={{ animationDelay: `${i * 50}ms` }}>
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition-transform group-hover:scale-110 ${a.accent}`}><a.icon className="h-5 w-5" /></span>
+              <p className="text-xs font-semibold leading-snug sm:text-base">{a.label}</p>
+              <p className="hidden text-xs text-muted-foreground sm:block">{a.hint}</p>
             </Link>
           ))}
         </div>
