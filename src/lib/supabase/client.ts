@@ -5,8 +5,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { brokeredPreviewStorage } from "@/integrations/supabase/previewAuthStorage";
 import { getSession } from "../auth";
 
-const PUBLIC_URL = "https://c--eafe7fbc-e78f-4c22-871a-fe41eb262d54-prod.lovable.cloud";
-const PUBLIC_KEY = "sb_publishable_iFgfizZFwHu0qUU_xIojyw_Wd7_kXJz";
+const PUBLIC_URL = "https://c--6c9fcf77-5ce3-4877-be92-91e70c7f6a25-prod.lovable.cloud";
+const PUBLIC_KEY = "sb_publishable_oN4nVpR20KqpgOcU6LO9vQ_PL6GiAPQ";
 
 let client: SupabaseClient | undefined;
 
