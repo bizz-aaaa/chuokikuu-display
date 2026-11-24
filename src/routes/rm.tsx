@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { useStaffRoles, perms } from "@/lib/rm/data";
-import { ArrowLeft, ChartNoAxesCombined, FileSpreadsheet, LayoutDashboard, List, PlusCircle, Wallet } from "lucide-react";
+import { ArrowLeft, ChartNoAxesCombined, FileSpreadsheet, LayoutDashboard, List, PlusCircle, UserCog, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/rm")({
@@ -33,6 +33,7 @@ function RmLayout() {
     { to: "/rm/offerings/bulk-upload", label: "Pakia Excel", icon: FileSpreadsheet, show: p.write },
     { to: "/rm/reports", label: "Ripoti & Miamala", icon: ChartNoAxesCombined, show: true },
     { to: "/rm/categories", label: "Makundi ya Sadaka", icon: List, show: p.head },
+    { to: "/rm/roles", label: "Majukumu", icon: UserCog, show: (data?.roles ?? []).some((r) => r === "admin" || r === "super_admin") },
   ] as const;
   return (
     <div className="flex min-h-screen flex-col md:flex-row">

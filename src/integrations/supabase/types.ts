@@ -583,6 +583,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_users: {
+        Args: never
+        Returns: {
+          full_name: string
+          id: string
+          phone: string
+          roles: string[]
+        }[]
+      }
+      admin_set_role: {
+        Args: { _grant: boolean; _role: string; _user: string }
+        Returns: undefined
+      }
       decide_void: {
         Args: { _approve: boolean; _tx: string }
         Returns: undefined
