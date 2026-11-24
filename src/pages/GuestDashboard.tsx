@@ -9,6 +9,7 @@ import {
   TrendingUp
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import OfferingSplit, { splitToReference, splitTotal, type SplitState } from "@/components/payments/OfferingSplit";
 import MobileNetworkSelector, { MOBILE_NETWORKS } from "@/components/payments/MobileNetworkSelector";
 
 // Payment type
@@ -184,10 +185,12 @@ const PaymentForm = ({
   // Bank transfer state
   const [selectedBank, setSelectedBank] = useState<BankMethod>(null);
   const [accountNumber, setAccountNumber] = useState("");
-  const [reference, setReference] = useState("");
+  const [split, setSplit] = useState<SplitState>({});
+  const [otherLabel, setOtherLabel] = useState("");
+  const reference = splitToReference(split, otherLabel);
   
   // Common state
-  const [amount, setAmount] = useState("");
+  const amount = String(splitTotal(split) || "");
   const [isProcessing, setIsProcessing] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -197,21 +200,12 @@ const PaymentForm = ({
     setErrors(prev => ({ ...prev, phone: "" }));
   }, []);
 
-  const handleAmountChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.replace(/[^0-9]/g, "");
-    setAmount(value);
-    setErrors(prev => ({ ...prev, amount: "" }));
-  }, []);
 
   const handleAccountNumberChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setAccountNumber(e.target.value);
     setErrors(prev => ({ ...prev, accountNumber: "" }));
   }, []);
 
-  const handleReferenceChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setReference(e.target.value);
-    setErrors(prev => ({ ...prev, reference: "" }));
-  }, []);
 
   const handleMobileMethodSelect = useCallback((methodId: string) => {
     setSelectedMobileMethod(methodId as MobileMoneyMethod);
@@ -364,22 +358,6 @@ const PaymentForm = ({
             </p>
           </div>
 
-          {/* Reference Note for Mobile Money */}
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-white">
-              Reference Note <span className="text-white/40 font-normal">(Optional)</span>
-            </label>
-            <input
-              type="text"
-              value={reference}
-              onChange={handleReferenceChange}
-              placeholder="e.g., Tithe, Offering, Resource Mobilization"
-              className={cn(
-                "w-full h-12 pl-4 pr-4 rounded-xl border-2 bg-white/95 text-base font-medium transition-all duration-200",
-                "focus:outline-none focus:ring-2 focus:ring-white/20 border-border/50 focus:border-gold"
-              )}
-            />
-          </div>
 
           {/* Mobile Money Provider Selection */}
           <div className="space-y-2">
@@ -487,28 +465,7 @@ const PaymentForm = ({
 
       {/* Amount Input (Common for both) */}
       <div className="space-y-2">
-        <label className="text-sm font-semibold text-white">
-          Amount (TZS)
-        </label>
-        <div className="relative">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-base text-muted-foreground font-medium">
-            TZS
-          </span>
-          <input
-            type="text"
-            value={amount ? formatCurrency(numericAmount) : ""}
-            onChange={handleAmountChange}
-            placeholder="0"
-            className={cn(
-              "w-full h-12 pl-16 pr-4 rounded-xl border-2 bg-white/95 text-base font-medium transition-all duration-200",
-              "focus:outline-none focus:ring-2 focus:ring-white/20",
-              errors.amount 
-                ? "border-red-400 focus:border-red-500" 
-                : "border-border/50 focus:border-gold"
-            )}
-            inputMode="numeric"
-          />
-        </div>
+        <OfferingSplit split={split} onChange={(v) => { setSplit(v); setErrors(prev => ({ ...prev, amount: "" })); }} otherLabel={otherLabel} onOtherLabel={setOtherLabel} />
         {errors.amount && (
           <motion.p
             initial={{ opacity: 0, y: -10 }}
