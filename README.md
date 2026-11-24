@@ -1,12 +1,12 @@
-# CHUOKIKUU Display
+# RM Showcase
 
-create a very simple project to just desplay CHUOKIKUU
+just a simple page to desplay RM
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/42d48fb1-0586-40f2-98f2-876d47ab59eb).
+Continue developing this project in the [Lovable editor](https://lovable.dev/).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
