@@ -3,6 +3,7 @@ import Dashboard from "@/pages/Dashboard";
 import { getSession } from "@/lib/auth";
 
 export const Route = createFileRoute("/dashboard")({
+  ssr: false,
   head: () => ({ meta: [
     { title: "Michango Yangu | SDA Chuo Kikuu RM" },
     { name: "description", content: "Taarifa za michango na ahadi zako kwa SDA Chuo Kikuu." },
