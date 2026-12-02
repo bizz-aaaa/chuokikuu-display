@@ -25,7 +25,7 @@ export function useStaffRoles() {
 
 export function perms(roles: string[]) {
   const head = roles.some((r) => r === "head_treasurer" || r === "super_admin");
-  const write = head || roles.some((r) => r === "assistant_treasurer" || r === "admin");
+  const write = head || roles.includes("assistant_treasurer");
   const staff = write || roles.includes("auditor");
   return { head, write, staff };
 }

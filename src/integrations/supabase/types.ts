@@ -624,6 +624,7 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      is_resource_manager: { Args: { _user_id: string }; Returns: boolean }
       record_offering: {
         Args: {
           _date: string

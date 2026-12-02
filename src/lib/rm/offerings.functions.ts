@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { normalizeTzPhone, receiptSms } from "./format";
+import { createClient } from "@supabase/supabase-js";
+import { normalizeTzPhone, receiptSms, WRITE_ROLES } from "./format";
 
 async function admin() {
   return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
@@ -26,15 +27,6 @@ async function sendReceipt(txId: string) {
     await db.from("transactions").update({ sms_status: "failed", sms_response: msg }).eq("id", txId);
     return { ok: false, error: msg };
   }
-}
-
-async function requireStaff(token: string, roles: string[]) {
-  const db = await admin();
-  const { data, error } = await db.auth.getUser(token);
-  if (error || !data.user) throw new Error("Tafadhali ingia tena");
-  const { data: ok } = await db.rpc("has_any_role", { _user_id: data.user.id, _roles: roles });
-  if (!ok) throw new Error("Huna ruhusa");
-  return data.user.id;
 }
 
 // Public: look up a member's name by phone for the /give portal (name only).
@@ -80,6 +72,22 @@ export const processOnlinePayment = createServerFn({ method: "POST" })
 export const sendReceiptSms = createServerFn({ method: "POST" })
   .inputValidator((i: { token: string; txId: string }) => z.object({ token: z.string(), txId: z.string().uuid() }).parse(i))
   .handler(async ({ data }) => {
-    await requireStaff(data.token, ["head_treasurer", "assistant_treasurer", "super_admin", "admin"]);
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
+    const client = createClient(process.env["SUPABASE_URL"]!, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        headers: { Authorization: `Bearer ${data.token}` },
+        fetch: (input, init) => {
+          const headers = new Headers(init?.headers);
+          if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
+          headers.set("apikey", key);
+          return fetch(input, { ...init, headers });
+        },
+      },
+    });
+    const { data: identity, error } = await client.auth.getUser(data.token);
+    if (error || !identity.user) throw new Error("Please sign in again");
+    const { data: allowed, error: roleError } = await client.rpc("has_any_role", { _user_id: identity.user.id, _roles: WRITE_ROLES });
+    if (roleError || !allowed) throw new Error("Treasury access required");
     return sendReceipt(data.txId);
   });

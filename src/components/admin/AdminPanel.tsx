@@ -1,9 +1,13 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { X, Wallet, ArrowRight, Settings, Users, BarChart3, FileSpreadsheet, FileText, Loader2 } from "lucide-react";
+import { X, Wallet, ArrowRight, Settings, Users, BarChart3, FileSpreadsheet, FileText, Loader2, FolderKanban, ArrowLeft, HandHeart } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getSupabaseClient } from "@/lib/supabase/database";
+import RoleSettings from "@/components/admin/RoleSettings";
+import ProjectsView from "@/components/dashboard/ProjectsView";
+import { useStaffRoles } from "@/lib/rm/data";
+import { moduleAccess } from "@/lib/module-access";
 import ChurchSettingsForm from "@/components/dashboard/ChurchSettingsForm";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +17,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 
-type Tab = "settings" | "users" | "analytics";
+type Tab = "settings" | "users" | "analytics" | "projects";
 type Range = "week" | "month" | "quarter";
 type Category = "Members" | "Students" | "Regulars" | "Visitors";
 
@@ -41,17 +45,19 @@ const roleToCategory = (role: string | null | undefined): Category => {
   return "Members";
 };
 
-const useAdminUserData = () => {
+const useAdminUserData = (enabled: boolean) => {
   return useQuery({
     queryKey: ["admin-user-export"],
+    enabled,
     queryFn: async (): Promise<AdminExportData> => {
       const client = getSupabaseClient();
       const year = new Date().getFullYear();
       const [profilesRes, pledgesRes, contribsRes] = await Promise.all([
-        client.from("profiles").select("id, full_name, phone, role"),
+        client.from("profiles").select("id, full_name, phone, member_status"),
         client.from("pledges").select("user_id, pledge_amount, year").eq("year", year),
         client.from("contributions").select("user_id, amount, status").eq("status", "completed"),
       ]);
+      for (const result of [profilesRes, pledgesRes, contribsRes]) { if (result.error) throw result.error; }
       const profiles = profilesRes.data ?? [];
       const pledges = pledgesRes.data ?? [];
       const contribs = contribsRes.data ?? [];
@@ -74,7 +80,7 @@ const useAdminUserData = () => {
         Members: [], Students: [], Regulars: [], Visitors: [],
       };
       profiles.forEach((p: any) => {
-        sections[roleToCategory(p.role)].push({
+        sections[roleToCategory(p.member_status)].push({
           full_name: p.full_name || "—",
           phone: p.phone || "—",
           pledge: pledgeMap.get(p.id) || 0,
@@ -87,15 +93,17 @@ const useAdminUserData = () => {
   });
 };
 
-const useAdminContributionSeries = () => {
+const useAdminContributionSeries = (enabled: boolean) => {
   return useQuery({
     queryKey: ["admin-contributions-series"],
+    enabled,
     queryFn: async () => {
       const client = getSupabaseClient();
-      const { data } = await client
+      const { data, error } = await client
         .from("contributions")
         .select("amount, created_at, status")
         .eq("status", "completed");
+      if (error) throw error;
       return (data ?? []).map((c: any) => ({
         amount: Number(c.amount || 0),
         date: new Date(c.created_at),
@@ -356,10 +364,13 @@ interface Props {
 }
 
 const AdminPanel = ({ open, onClose }: Props) => {
+  const { data: me } = useStaffRoles();
+  const access = moduleAccess(me?.roles ?? []);
+  const [view, setView] = useState<"modules" | "resource" | "roles">("modules");
   const [tab, setTab] = useState<Tab>("settings");
   const [range, setRange] = useState<Range>("week");
-  const usersQuery = useAdminUserData();
-  const seriesQuery = useAdminContributionSeries();
+  const usersQuery = useAdminUserData(open && access.resource && view === "resource" && tab === "users");
+  const seriesQuery = useAdminContributionSeries(open && access.resource && view === "resource" && tab === "analytics");
 
   const chartData = useMemo(
     () => (seriesQuery.data ? aggregate(seriesQuery.data, range) : []),
@@ -372,91 +383,89 @@ const AdminPanel = ({ open, onClose }: Props) => {
     { id: "settings", label: "Church Settings", icon: Settings },
     { id: "users", label: "Export Users", icon: Users },
     { id: "analytics", label: "Contribution Trends", icon: BarChart3 },
+    { id: "projects", label: "Church Projects", icon: FolderKanban },
   ];
 
   return (
     <AnimatePresence>
-      {open && (
+      {open && access.panel && (
         <motion.div
-          className="fixed inset-0 z-[100] grid min-h-dvh overflow-y-auto bg-black/70 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-[100] grid min-h-dvh overflow-y-auto bg-church-blue-dark/70 p-3 backdrop-blur-sm sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
         >
           <motion.div
-            className="relative m-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl shadow-2xl sm:max-h-[calc(100dvh-3rem)] sm:rounded-3xl"
-            style={{ background: "linear-gradient(135deg, #1e3a5f 0%, #0f2744 50%, #1a3a5c 100%)" }}
+            className="treasury-panel relative m-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl shadow-2xl sm:max-h-[calc(100dvh-3rem)] sm:rounded-3xl"
             initial={{ scale: 0.92, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.92, opacity: 0 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="shrink-0 flex items-center justify-between p-4 sm:p-5 border-b border-white/10">
-              <div className="flex items-center gap-2 text-white">
+            <div className="shrink-0 flex items-center justify-between p-4 sm:p-5 border-b border-foreground/10">
+              <div className="flex items-center gap-2 text-foreground">
                 <Settings className="w-5 h-5" />
-                <h2 className="font-semibold text-lg">Admin Panel</h2>
+                <h2 className="font-semibold text-lg">{view === "resource" ? "Resource Mobilization" : view === "roles" ? "Settings" : "Admin Panel"}</h2>
               </div>
-              <button
+              <Button variant="ghost" size="icon"
                 onClick={onClose}
                 aria-label="Close"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white hover:bg-white/10"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-foreground/20 bg-background/30 text-foreground hover:bg-foreground/10"
               >
                 <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="shrink-0 border-b border-primary-foreground/10 px-4 py-4 sm:px-5">
-              <Button asChild variant="ghost" className="group h-auto w-full justify-start gap-3 whitespace-normal rounded-xl border border-gold/30 bg-primary-foreground/5 p-3 text-left text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground sm:gap-4 sm:p-4">
-                <Link to="/rm" onClick={onClose}>
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg gradient-gold text-church-blue-dark">
-                    <Wallet className="size-5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-base font-semibold leading-snug">Treasurer Dashboard</span>
-                    <span className="mt-1 block text-xs font-normal text-primary-foreground/70">Offerings &amp; Financial Reports</span>
-                  </span>
-                  <ArrowRight className="size-5 shrink-0 text-gold transition-transform motion-safe:group-hover:translate-x-1" />
-                </Link>
               </Button>
             </div>
 
-            <div className="shrink-0 flex gap-1 px-3 pt-3 overflow-x-auto">
+            {view !== "modules" && (
+              <div className="px-4 pt-3 sm:px-5"><Button variant="ghost" size="sm" onClick={() => setView("modules")}><ArrowLeft className="size-4" />Admin Panel</Button></div>
+            )}
+            {view === "modules" && (
+              <div className="space-y-3 overflow-y-auto p-4 sm:p-5">
+                {access.treasury && <Button asChild variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal p-4 text-left">
+                  <Link to="/rm" onClick={onClose}>
+                    <Wallet className="size-6 shrink-0 text-gold" />
+                    <span className="min-w-0 flex-1"><span className="block font-semibold">Treasury</span><span className="block text-xs font-normal text-muted-foreground">Offerings &amp; Financial Reports</span></span>
+                    <ArrowRight className="size-4 shrink-0" />
+                  </Link>
+                </Button>}
+                {access.resource && <Button variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal p-4 text-left" onClick={() => setView("resource")}>
+                  <HandHeart className="size-6 shrink-0 text-emerald-light" />
+                  <span className="min-w-0 flex-1"><span className="block font-semibold">Resource Mobilization</span><span className="block text-xs font-normal text-muted-foreground">Church Settings, Exports, Trends &amp; Projects</span></span>
+                  <ArrowRight className="size-4 shrink-0" />
+                </Button>}
+                {access.superadmin && <Button variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal p-4 text-left" onClick={() => setView("roles")}>
+                  <Settings className="size-6 shrink-0 text-silver" />
+                  <span className="min-w-0 flex-1"><span className="block font-semibold">Settings</span><span className="block text-xs font-normal text-muted-foreground">Module Roles</span></span>
+                  <ArrowRight className="size-4 shrink-0" />
+                </Button>}
+              </div>
+            )}
+            {view === "resource" && access.resource && <div className="grid shrink-0 grid-cols-2 gap-2 px-4 pt-3 sm:px-5">
               {tabs.map((t) => {
                 const Icon = t.icon;
-                const active = tab === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    onClick={() => setTab(t.id)}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm whitespace-nowrap transition-colors ${
-                      active
-                        ? "bg-white/15 text-white"
-                        : "text-white/60 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    {t.label}
-                  </button>
-                );
+                return <Button key={t.id} variant={tab === t.id ? "default" : "outline"} onClick={() => setTab(t.id)} className="h-auto min-h-11 whitespace-normal px-2 text-xs"><Icon className="size-4 shrink-0" />{t.label}</Button>;
               })}
-            </div>
+            </div>}
 
             <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
+              {view === "roles" && access.superadmin && <RoleSettings />}
+              {view === "resource" && access.resource && <>
               {tab === "settings" && <ChurchSettingsForm />}
+              {tab === "projects" && <ProjectsView userId={me?.userId ?? ""} isAdmin={access.resource} />}
 
               {tab === "users" && (
                 <div className="space-y-4">
-                  <div className="text-white">
+                  <div className="text-foreground">
                     <p className="font-semibold">Export Resource Mobilization Contribution Report</p>
-                    <p className="text-xs text-white/60">
+                    <p className="text-xs text-foreground/60">
                       Documents are grouped into Members, Students, Regulars & Visitors with name, phone, pledge and contribution.
                     </p>
                   </div>
 
-                  {usersQuery.isLoading ? (
+                  {usersQuery.error ? <p role="alert" className="text-destructive">Unable to load contribution report.</p> : usersQuery.isLoading ? (
                     <div className="p-8 flex justify-center">
-                      <Loader2 className="w-6 h-6 animate-spin text-white" />
+                      <Loader2 className="w-6 h-6 animate-spin text-foreground" />
                     </div>
                   ) : (
                     <>
@@ -464,8 +473,8 @@ const AdminPanel = ({ open, onClose }: Props) => {
                         {CATEGORY_ORDER.map((cat) => {
                           const count = usersQuery.data?.sections[cat].length ?? 0;
                           return (
-                            <div key={cat} className="rounded-xl border border-white/10 bg-white/5 p-3 text-white">
-                              <p className="text-xs text-white/60">{cat}</p>
+                            <div key={cat} className="rounded-xl border border-foreground/10 bg-foreground/5 p-3 text-foreground">
+                              <p className="text-xs text-foreground/60">{cat}</p>
                               <p className="text-xl font-bold">{count}</p>
                             </div>
                           );
@@ -473,8 +482,8 @@ const AdminPanel = ({ open, onClose }: Props) => {
                       </div>
 
                       {(usersQuery.data?.guestCount ?? 0) > 0 && (
-                        <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-white text-sm">
-                          <span className="text-white/60">Guest contributions (anonymous): </span>
+                        <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-3 text-foreground text-sm">
+                          <span className="text-foreground/60">Guest contributions (anonymous): </span>
                           <span className="font-semibold">
                             {usersQuery.data?.guestCount} · TZS{" "}
                             {usersQuery.data?.guestTotal.toLocaleString()}
@@ -486,7 +495,7 @@ const AdminPanel = ({ open, onClose }: Props) => {
                         <Button
                           onClick={() => usersQuery.data && exportPDF(usersQuery.data)}
                           disabled={!usersQuery.data}
-                          className="flex-1 bg-rose-500/20 hover:bg-rose-500/30 text-white border border-rose-400/40"
+                          className="flex-1 bg-destructive/20 hover:bg-destructive/30 text-foreground border border-destructive/40"
                         >
                           <FileText className="w-4 h-4 mr-2" />
                           Download PDF
@@ -494,7 +503,7 @@ const AdminPanel = ({ open, onClose }: Props) => {
                         <Button
                           onClick={() => usersQuery.data && exportExcel(usersQuery.data)}
                           disabled={!usersQuery.data}
-                          className="flex-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-white border border-emerald-400/40"
+                          className="flex-1 bg-emerald/20 hover:bg-emerald/30 text-foreground border border-emerald-light/40"
                         >
                           <FileSpreadsheet className="w-4 h-4 mr-2" />
                           Download Excel
@@ -509,21 +518,21 @@ const AdminPanel = ({ open, onClose }: Props) => {
               {tab === "analytics" && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between flex-wrap gap-3">
-                    <div className="text-white">
+                    <div className="text-foreground">
                       <p className="font-semibold">Church Contribution Trends</p>
-                      <p className="text-xs text-white/60">
+                      <p className="text-xs text-foreground/60">
                         Aggregate totals only — no individual data shown
                       </p>
                     </div>
-                    <div className="flex gap-1 bg-white/5 rounded-lg p-1">
+                    <div className="flex gap-1 bg-foreground/5 rounded-lg p-1">
                       {(["week", "month", "quarter"] as Range[]).map((r) => (
                         <button
                           key={r}
                           onClick={() => setRange(r)}
                           className={`px-3 py-1.5 text-xs rounded-md capitalize transition-colors ${
                             range === r
-                              ? "bg-amber-400 text-slate-900 font-semibold"
-                              : "text-white/70 hover:text-white"
+                              ? "bg-gold text-primary-foreground font-semibold"
+                              : "text-foreground/70 hover:text-foreground"
                           }`}
                         >
                           {r}
@@ -532,40 +541,41 @@ const AdminPanel = ({ open, onClose }: Props) => {
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                    <p className="text-xs text-white/60 mb-1">Total for selected range</p>
-                    <p className="text-2xl font-bold text-amber-300">
+                  <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4">
+                    <p className="text-xs text-foreground/60 mb-1">Total for selected range</p>
+                    <p className="text-2xl font-bold text-gold-light">
                       TZS {totalForRange.toLocaleString()}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4 h-72">
-                    {seriesQuery.isLoading ? (
+                  <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4 h-72">
+                    {seriesQuery.error ? <p role="alert" className="text-destructive">Unable to load contribution trends.</p> : seriesQuery.isLoading ? (
                       <div className="h-full flex items-center justify-center">
-                        <Loader2 className="w-6 h-6 animate-spin text-white" />
+                        <Loader2 className="w-6 h-6 animate-spin text-foreground" />
                       </div>
                     ) : (
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={chartData}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                          <XAxis dataKey="label" stroke="rgba(255,255,255,0.6)" fontSize={12} />
-                          <YAxis stroke="rgba(255,255,255,0.6)" fontSize={12} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+                          <XAxis dataKey="label" stroke="var(--color-muted-foreground)" fontSize={12} />
+                          <YAxis stroke="var(--color-muted-foreground)" fontSize={12} />
                           <Tooltip
                             contentStyle={{
-                              background: "#0f2744",
-                              border: "1px solid rgba(255,255,255,0.2)",
+                              background: "var(--color-background)",
+                              border: "1px solid var(--color-border)",
                               borderRadius: 8,
-                              color: "white",
+                              color: "var(--color-foreground)",
                             }}
                             formatter={(v: any) => [`TZS ${Number(v).toLocaleString()}`, "Amount"]}
                           />
-                          <Bar dataKey="amount" fill="#f5b800" radius={[6, 6, 0, 0]} />
+                          <Bar dataKey="amount" fill="var(--color-gold)" radius={[6, 6, 0, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     )}
                   </div>
                 </div>
               )}
+              </>}
             </div>
           </motion.div>
         </motion.div>

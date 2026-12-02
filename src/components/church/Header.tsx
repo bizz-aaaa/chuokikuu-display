@@ -3,13 +3,16 @@ import { motion } from "framer-motion";
 import { Settings } from "lucide-react";
 import { useState } from "react";
 import { getSession } from "@/lib/auth";
-import { useIsAdmin } from "@/hooks/useAdmin";
+import { useStaffRoles } from "@/lib/rm/data";
+import { moduleAccess } from "@/lib/module-access";
+import { Button } from "@/components/ui/button";
 import AdminPanel from "@/components/admin/AdminPanel";
 
 const Header = () => {
   const location = useLocation();
   const session = getSession();
-  const { data: isAdmin = false } = useIsAdmin(session?.user_id);
+  const { data: roles } = useStaffRoles();
+  const access = moduleAccess(roles?.roles ?? []);
   const [adminOpen, setAdminOpen] = useState(false);
 
   return (
@@ -26,20 +29,20 @@ const Header = () => {
           </Link>
 
           <nav className="flex items-center gap-2">
-            {isAdmin && (
-              <button
+            {access.panel && (
+              <Button variant="ghost" size="icon"
                 onClick={() => setAdminOpen(true)}
                 aria-label="Admin settings"
                 title="Admin Panel"
                 className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-church-blue bg-amber-100 hover:bg-amber-200 transition-colors border border-amber-300"
               >
                 <Settings className="w-5 h-5" />
-              </button>
+              </Button>
             )}
           </nav>
         </div>
       </motion.header>
-      {isAdmin && <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} />}
+      {access.panel && <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} />}
     </>
   );
 };

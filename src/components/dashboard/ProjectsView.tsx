@@ -5,6 +5,8 @@ import { createSupabaseClient } from "../../lib/supabase/client.ts";
 import { FolderKanban, Plus, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 
 import confetti from "canvas-confetti";
+import { Button } from "@/components/ui/button";
+import { getSupabaseClient } from "@/lib/supabase/database";
 
 interface Project {
   id: string;
@@ -49,7 +51,7 @@ const ProjectsView = ({ userId, isAdmin = false }: ProjectsViewProps) => {
   // Create project mutation
   const createMutation = useMutation({
     mutationFn: async () => {
-      if (!projectName || !targetAmount || !userId) {
+      if (!isAdmin || !projectName || !targetAmount || !userId) {
         throw new Error("Missing required fields");
       }
 
@@ -58,15 +60,8 @@ const ProjectsView = ({ userId, isAdmin = false }: ProjectsViewProps) => {
         throw new Error("Amount must be greater than 0");
       }
 
-      // Get the current session for authenticated requests
-      const { getSession } = await import("@/lib/auth");
-      const session = getSession();
+      const client = getSupabaseClient();
 
-      const client = createSupabaseClient(session?.access_token);
-      
-      // Give setSession time to process
-      await new Promise(resolve => setTimeout(resolve, 50));
-      
       const { data, error } = await client
         .from("projects")
         .insert({
@@ -116,22 +111,14 @@ const ProjectsView = ({ userId, isAdmin = false }: ProjectsViewProps) => {
     <div className="space-y-4">
       {/* Create Button - Admin only */}
       {isAdmin && !showCreateForm && (
-        <motion.button
+        <Button
           onClick={() => setShowCreateForm(true)}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-rose-500/20 to-rose-600/20 border border-rose-400/40 text-rose-600 dark:text-rose-400 font-medium flex items-center justify-center gap-2 transition-all hover:shadow-lg"
+          className="w-full gap-2"
         >
           <Plus className="w-5 h-5" />
           Create New Project
-        </motion.button>
+        </Button>
       )}
-      {!isAdmin && (
-        <div className="text-xs text-white/50 text-center pb-1">
-          View-only — only admins can create or edit projects.
-        </div>
-      )}
-
       {/* Create Form */}
       {isAdmin && showCreateForm && (
         <motion.div
@@ -146,8 +133,9 @@ const ProjectsView = ({ userId, isAdmin = false }: ProjectsViewProps) => {
           </h3>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-white">Project Name</label>
+            <label htmlFor="project-name" className="text-sm font-medium text-white">Project Name</label>
             <input
+              id="project-name"
               type="text"
               value={projectName}
               onChange={(e) => setProjectName(e.target.value)}
@@ -157,8 +145,8 @@ const ProjectsView = ({ userId, isAdmin = false }: ProjectsViewProps) => {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-white">Description</label>
-            <textarea
+            <label htmlFor="project-description" className="text-sm font-medium text-white">Description</label>
+            <textarea id="project-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe the project, its purpose, and expected impact..."
@@ -168,11 +156,12 @@ const ProjectsView = ({ userId, isAdmin = false }: ProjectsViewProps) => {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-white">Target Amount (TZS)</label>
+            <label htmlFor="project-target" className="text-sm font-medium text-white">Target Amount (TZS)</label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">TZS</span>
               <input
                 type="text"
+                id="project-target"
                 value={targetAmount ? formatCurrency(parseInt(targetAmount) || 0) : ""}
                 onChange={handleAmountChange}
                 placeholder="0"
@@ -181,13 +170,12 @@ const ProjectsView = ({ userId, isAdmin = false }: ProjectsViewProps) => {
             </div>
           </div>
 
+          {createMutation.error && <p role="alert" className="text-sm text-destructive">{createMutation.error.message}</p>}
           <div className="flex gap-2 pt-2">
-            <motion.button
+            <Button
               onClick={() => createMutation.mutate()}
               disabled={createMutation.isPending || !projectName || !targetAmount}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="flex-1 py-2 px-3 rounded-lg bg-gradient-to-r from-rose-500/20 to-rose-600/20 text-rose-600 dark:text-rose-400 font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      className="flex-1 gap-2"
             >
               {createMutation.isPending ? (
                 <>
@@ -200,14 +188,14 @@ const ProjectsView = ({ userId, isAdmin = false }: ProjectsViewProps) => {
                   Create Project
                 </>
               )}
-            </motion.button>
+            </Button>
 
-            <button
+            <Button variant="outline"
               onClick={() => setShowCreateForm(false)}
-              className="flex-1 py-2 px-3 rounded-lg bg-white/5 text-white/70 font-medium transition-all hover:bg-white/10"
+              className="flex-1"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </motion.div>
       )}
@@ -237,7 +225,7 @@ const ProjectsView = ({ userId, isAdmin = false }: ProjectsViewProps) => {
           <div className="text-center py-8">
             <FolderKanban className="w-12 h-12 mx-auto text-white/30 mb-3" />
             <p className="text-white/70">No active projects yet</p>
-            <p className="text-sm text-white/50">Create the first project to get started</p>
+            {isAdmin && <p className="text-sm text-white/50">No projects have been created.</p>}
           </div>
         ) : (
           projectsQuery.data?.map((project, index) => {

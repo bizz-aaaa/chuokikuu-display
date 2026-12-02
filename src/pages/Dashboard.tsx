@@ -21,7 +21,6 @@ import OverviewCard from "@/components/dashboard/OverviewCard";
 import ActionButtonsGrid, { actions } from "@/components/dashboard/ActionButtonsGrid";
 import PledgeGoalForm from "@/components/dashboard/PledgeGoalForm";
 import ProjectsView from "@/components/dashboard/ProjectsView";
-import ChurchSettingsForm from "@/components/dashboard/ChurchSettingsForm";
 import { useIsAdmin } from "@/hooks/useAdmin";
 import { useChurchSettings, useChurchTotalCollected, useChurchTotalPledges } from "@/hooks/useChurchSettings";
 
@@ -358,17 +357,11 @@ const Dashboard = () => {
       case "projects":
         return (
           <div className="rounded-2xl p-4" style={{ background: "linear-gradient(135deg, #1e3a5f 0%, #0f2744 50%, #1a3a5c 100%)" }}>
-            <ProjectsView userId={profile?.id} isAdmin={isAdmin} />
+            <ProjectsView userId={profile?.id} />
           </div>
         );
       case "reports":
         return <ReportsSection remainingGoal={balance} goalAmount={goalAmount} contributions={contributions} />;
-      case "church-settings":
-        return isAdmin ? (
-          <div className="rounded-2xl p-4" style={{ background: "linear-gradient(135deg, #1e3a5f 0%, #0f2744 50%, #1a3a5c 100%)" }}>
-            <ChurchSettingsForm />
-          </div>
-        ) : null;
       default:
         return null;
     }

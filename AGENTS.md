@@ -11,4 +11,5 @@
 <!-- AGENT-MEMORY:BEGIN -->
 - Scope treasurer panel theme overrides to .treasury-panel and use shared semantic tokens so member pages remain visually unchanged.
 - Treasurer system lives under /rm (staff roles in user_roles: head_treasurer, assistant_treasurer, auditor; super_admin acts as head) and public giving at /give; offerings are written only via record_offering RPC so splits and receipt numbers stay atomic. Existing member pages stay untouched.
+- Centralize module access in module-access.ts and enforce matching database policies/RPC guards; the admin popup hosts RM tools and module role settings so Treasury and member project views never expose role assignment or project creation.
 <!-- AGENT-MEMORY:END -->
