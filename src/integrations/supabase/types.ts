@@ -24,6 +24,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -52,6 +53,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -78,6 +80,7 @@ export type Database = {
           id: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           annual_goal?: number
           best_group_id?: string | null
@@ -110,6 +113,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -151,6 +155,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -178,6 +183,7 @@ export type Database = {
           phone_number: string
           zone_or_group: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name: string
@@ -205,6 +211,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -235,6 +242,7 @@ export type Database = {
           local_church_share: number
           name: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           conference_share: number
@@ -268,6 +276,7 @@ export type Database = {
           phone: string
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -294,6 +303,7 @@ export type Database = {
           user_id: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -326,6 +336,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           annual_goal?: number | null
@@ -370,6 +381,7 @@ export type Database = {
           target_amount: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           collected_amount?: number
           created_at?: string
@@ -401,6 +413,7 @@ export type Database = {
           role_key: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -420,6 +433,7 @@ export type Database = {
           last_value: number
           year: number
         }
+        ComputedFields: never
         Insert: {
           last_value?: number
           year: number
@@ -439,6 +453,7 @@ export type Database = {
           local_church_amount: number
           transaction_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category_id: string
@@ -488,6 +503,7 @@ export type Database = {
           transaction_date: string
           void_reason: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -535,6 +551,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           badge_id: string
           created_at?: string
@@ -564,6 +581,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -584,7 +602,7 @@ export type Database = {
     }
     Functions: {
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           full_name: string
           id: string
@@ -600,7 +618,7 @@ export type Database = {
         Args: { _approve: boolean; _tx: string }
         Returns: undefined
       }
-      get_public_dashboard: { Args: never; Returns: Json }
+      get_public_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       has_any_role: {
         Args: { _roles: string[]; _user_id: string }
         Returns: boolean
