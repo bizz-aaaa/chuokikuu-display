@@ -59,7 +59,7 @@ const ChurchSettingsForm = () => {
             value={annualGoal ? formatCurrency(parseInt(annualGoal) || 0) : ""}
             onChange={(e) => setAnnualGoal(e.target.value.replace(/[^0-9]/g, ""))}
             placeholder="0"
-            className="w-full h-10 pl-12 pr-3 rounded-lg border-2 bg-white/95 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/20 border-border/50 focus:border-amber-400"
+            className="w-full h-10 pl-12 pr-3 rounded-lg border-2 bg-card text-church-blue-dark placeholder:text-church-blue/60 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring border-border/50 focus:border-ring"
           />
         </div>
       </div>
@@ -75,11 +75,8 @@ const ChurchSettingsForm = () => {
           onChange={(e) => setBestGroupName(e.target.value)}
           placeholder="e.g. Vijana"
           maxLength={120}
-          className="w-full h-10 px-3 rounded-lg border-2 bg-white/95 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/20 border-border/50 focus:border-amber-400"
+          className="w-full h-10 px-3 rounded-lg border-2 bg-card text-church-blue-dark placeholder:text-church-blue/60 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring border-border/50 focus:border-ring"
         />
-        <p className="text-xs text-white/50">
-          Andika jina la kikundi kinachoongoza kwa sasa.
-        </p>
       </div>
 
       <div className="space-y-2">
@@ -95,15 +92,12 @@ const ChurchSettingsForm = () => {
             value={bestGroupPct}
             onChange={(e) => setBestGroupPct(e.target.value)}
             placeholder="0"
-            className="w-full h-10 pl-3 pr-8 rounded-lg border-2 bg-white/95 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/20 border-border/50 focus:border-amber-400"
+            className="w-full h-10 pl-3 pr-8 rounded-lg border-2 bg-card text-church-blue-dark placeholder:text-church-blue/60 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring border-border/50 focus:border-ring"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
             %
           </span>
         </div>
-        <p className="text-xs text-white/50">
-          Asilimia ya ufanisi wa kikundi (0 - 100).
-        </p>
       </div>
 
       <motion.button

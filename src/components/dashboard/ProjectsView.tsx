@@ -140,7 +140,7 @@ const ProjectsView = ({ userId, isAdmin = false }: ProjectsViewProps) => {
               value={projectName}
               onChange={(e) => setProjectName(e.target.value)}
               placeholder="e.g., Building Fund, Renovation Project"
-              className="w-full h-10 px-3 rounded-lg border-2 bg-white/95 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/20 border-border/50 focus:border-rose-400"
+              className="w-full h-10 px-3 rounded-lg border-2 bg-card text-church-blue-dark placeholder:text-church-blue/60 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring border-border/50 focus:border-ring"
             />
           </div>
 
@@ -151,7 +151,7 @@ const ProjectsView = ({ userId, isAdmin = false }: ProjectsViewProps) => {
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe the project, its purpose, and expected impact..."
               rows={3}
-              className="w-full px-3 py-2 rounded-lg border-2 bg-white/95 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/20 border-border/50 focus:border-rose-400 resize-none"
+              className="w-full px-3 py-2 rounded-lg border-2 bg-card text-church-blue-dark placeholder:text-church-blue/60 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring border-border/50 focus:border-ring resize-none"
             />
           </div>
 
@@ -165,7 +165,7 @@ const ProjectsView = ({ userId, isAdmin = false }: ProjectsViewProps) => {
                 value={targetAmount ? formatCurrency(parseInt(targetAmount) || 0) : ""}
                 onChange={handleAmountChange}
                 placeholder="0"
-                className="w-full h-10 pl-12 pr-3 rounded-lg border-2 bg-white/95 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/20 border-border/50 focus:border-rose-400"
+                className="w-full h-10 pl-12 pr-3 rounded-lg border-2 bg-card text-church-blue-dark placeholder:text-church-blue/60 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring border-border/50 focus:border-ring"
               />
             </div>
           </div>
@@ -175,7 +175,7 @@ const ProjectsView = ({ userId, isAdmin = false }: ProjectsViewProps) => {
             <Button
               onClick={() => createMutation.mutate()}
               disabled={createMutation.isPending || !projectName || !targetAmount}
-                      className="flex-1 gap-2"
+              className="flex-1 gap-2"
             >
               {createMutation.isPending ? (
                 <>
