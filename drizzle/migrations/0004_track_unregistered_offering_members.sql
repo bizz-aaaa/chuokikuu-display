@@ -1,0 +1,2 @@
+alter table public.members add column if not exists is_registered boolean not null default true;
+comment on column public.members.is_registered is 'False identifies people created from offering imports who still need member registration follow-up.';

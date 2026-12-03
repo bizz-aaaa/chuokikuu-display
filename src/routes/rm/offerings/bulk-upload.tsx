@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { db, useCategories, accessToken, today } from "@/lib/rm/data";
 import { normalizeTzPhone, tzs, PAYMENT_METHODS } from "@/lib/rm/format";
 import { sendReceiptSms } from "@/lib/rm/offerings.functions";
+import { parseOfferingRows } from "@/lib/rm/bulk";
 
 export const Route = createFileRoute("/rm/offerings/bulk-upload")({ head: () => ({ meta: [
   { title: "Bulk Offering Upload | SDA Chuo Kikuu" },

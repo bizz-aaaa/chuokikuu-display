@@ -2,6 +2,8 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import path from "path";
 
 export default defineConfig({
+  // Vercel auto-detects Nitro; this also makes local production builds match deployment.
+  nitro: { preset: "vercel" },
   vite: {
     plugins: [{
       name: "normalize-public-cloud-env-access",

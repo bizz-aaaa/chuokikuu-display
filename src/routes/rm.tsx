@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useStaffRoles, perms } from "@/lib/rm/data";
-import { ArrowLeft, ChartNoAxesCombined, FileSpreadsheet, List, PlusCircle, ShieldCheck, Wallet, X } from "lucide-react";
+import { ArrowLeft, ChartNoAxesCombined, FileSpreadsheet, List, PlusCircle, ShieldCheck, UsersRound, Wallet, X } from "lucide-react";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { RmDashboard } from "@/components/rm/Dashboard";
 
@@ -22,6 +22,7 @@ const SHEETS: Record<string, { title: string; desc: string }> = {
   "/rm/offerings/new": { title: "Record offering", desc: "Pick a member, enter amounts and send an SMS receipt." },
   "/rm/offerings/bulk-upload": { title: "Excel upload", desc: "Upload many offerings at once and review before saving." },
   "/rm/reports": { title: "Reports & transactions", desc: "Filter, export and manage every transaction." },
+  "/rm/members": { title: "Members", desc: "Manage members and review their offering totals." },
   "/rm/categories": { title: "Offering categories", desc: "Church and conference split for each category." },
 };
 

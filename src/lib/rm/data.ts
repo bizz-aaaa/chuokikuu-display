@@ -3,6 +3,15 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 
 export const db = () => getSupabaseClient();
 
+export type Member = {
+  id: string;
+  member_code?: string;
+  full_name: string;
+  phone_number: string;
+  zone_or_group?: string | null;
+  is_registered?: boolean;
+};
+
 export type Category = { id: string; name: string; code: string; description: string | null; local_church_share: number; conference_share: number; is_active: boolean };
 export type TxRow = {
   id: string; receipt_number: string; total_amount: number; payment_method: string; transaction_date: string;

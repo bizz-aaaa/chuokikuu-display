@@ -179,6 +179,7 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          is_registered: boolean
           member_code: string
           phone_number: string
           zone_or_group: string | null
@@ -188,6 +189,7 @@ export type Database = {
           created_at?: string
           full_name: string
           id?: string
+          is_registered?: boolean
           member_code?: string
           phone_number: string
           zone_or_group?: string | null
@@ -196,6 +198,7 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          is_registered?: boolean
           member_code?: string
           phone_number?: string
           zone_or_group?: string | null

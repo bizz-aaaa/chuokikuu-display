@@ -4,15 +4,13 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { brokeredPreviewStorage } from "@/integrations/supabase/previewAuthStorage";
 import { getSession } from "../auth";
-
-const PUBLIC_URL = "https://c--6c9fcf77-5ce3-4877-be92-91e70c7f6a25-prod.lovable.cloud";
-const PUBLIC_KEY = "sb_publishable_oN4nVpR20KqpgOcU6LO9vQ_PL6GiAPQ";
+import { PUBLIC_CLOUD_KEY, PUBLIC_CLOUD_URL } from "@/lib/cloud-public";
 
 let client: SupabaseClient | undefined;
 
 function build(): SupabaseClient {
-  const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || PUBLIC_URL;
-  const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined) || PUBLIC_KEY;
+  const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || PUBLIC_CLOUD_URL;
+  const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined) || PUBLIC_CLOUD_KEY;
   return createClient(url, key, {
     global: {
       fetch: (input, init) => {

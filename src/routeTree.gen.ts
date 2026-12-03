@@ -17,6 +17,7 @@ import { Route as GuestDashboardRouteImport } from './routes/guest-dashboard'
 import { Route as RmRouteImport } from './routes/rm'
 import { Route as RmIndexRouteImport } from './routes/rm/index'
 import { Route as RmCategoriesRouteImport } from './routes/rm/categories'
+import { Route as RmMembersRouteImport } from './routes/rm/members'
 import { Route as RmReportsRouteImport } from './routes/rm/reports'
 import { Route as RmOfferingsBulkUploadRouteImport } from './routes/rm/offerings/bulk-upload'
 import { Route as RmOfferingsNewRouteImport } from './routes/rm/offerings/new'
@@ -61,6 +62,11 @@ const RmCategoriesRoute = RmCategoriesRouteImport.update({
   path: '/categories',
   getParentRoute: () => RmRoute,
 } as any)
+const RmMembersRoute = RmMembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => RmRoute,
+} as any)
 const RmReportsRoute = RmReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/guest-dashboard': typeof GuestDashboardRoute
   '/rm': typeof RmRouteWithChildren
   '/rm/categories': typeof RmCategoriesRoute
+  '/rm/members': typeof RmMembersRoute
   '/rm/reports': typeof RmReportsRoute
   '/rm/': typeof RmIndexRoute
   '/rm/offerings/bulk-upload': typeof RmOfferingsBulkUploadRoute
@@ -97,6 +104,7 @@ export interface FileRoutesByTo {
   '/give': typeof GiveRoute
   '/guest-dashboard': typeof GuestDashboardRoute
   '/rm/categories': typeof RmCategoriesRoute
+  '/rm/members': typeof RmMembersRoute
   '/rm/reports': typeof RmReportsRoute
   '/rm': typeof RmIndexRoute
   '/rm/offerings/bulk-upload': typeof RmOfferingsBulkUploadRoute
@@ -111,6 +119,7 @@ export interface FileRoutesById {
   '/guest-dashboard': typeof GuestDashboardRoute
   '/rm': typeof RmRouteWithChildren
   '/rm/categories': typeof RmCategoriesRoute
+  '/rm/members': typeof RmMembersRoute
   '/rm/reports': typeof RmReportsRoute
   '/rm/': typeof RmIndexRoute
   '/rm/offerings/bulk-upload': typeof RmOfferingsBulkUploadRoute
@@ -126,6 +135,7 @@ export interface FileRouteTypes {
     | '/guest-dashboard'
     | '/rm'
     | '/rm/categories'
+    | '/rm/members'
     | '/rm/reports'
     | '/rm/'
     | '/rm/offerings/bulk-upload'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/give'
     | '/guest-dashboard'
     | '/rm/categories'
+    | '/rm/members'
     | '/rm/reports'
     | '/rm'
     | '/rm/offerings/bulk-upload'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/guest-dashboard'
     | '/rm'
     | '/rm/categories'
+    | '/rm/members'
     | '/rm/reports'
     | '/rm/'
     | '/rm/offerings/bulk-upload'
@@ -224,6 +236,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RmCategoriesRouteImport
       parentRoute: typeof RmRoute
     }
+    '/rm/members': {
+      id: '/rm/members'
+      path: '/members'
+      fullPath: '/rm/members'
+      preLoaderRoute: typeof RmMembersRouteImport
+      parentRoute: typeof RmRoute
+    }
     '/rm/reports': {
       id: '/rm/reports'
       path: '/reports'
@@ -250,6 +269,7 @@ declare module '@tanstack/react-router' {
 
 interface RmRouteChildren {
   RmCategoriesRoute: typeof RmCategoriesRoute
+  RmMembersRoute: typeof RmMembersRoute
   RmReportsRoute: typeof RmReportsRoute
   RmIndexRoute: typeof RmIndexRoute
   RmOfferingsBulkUploadRoute: typeof RmOfferingsBulkUploadRoute
@@ -258,6 +278,7 @@ interface RmRouteChildren {
 
 const RmRouteChildren: RmRouteChildren = {
   RmCategoriesRoute: RmCategoriesRoute,
+  RmMembersRoute: RmMembersRoute,
   RmReportsRoute: RmReportsRoute,
   RmIndexRoute: RmIndexRoute,
   RmOfferingsBulkUploadRoute: RmOfferingsBulkUploadRoute,

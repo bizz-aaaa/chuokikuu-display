@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { serverPublicCloudConfig } from "./cloud-public";
 
 const phone = z.string().transform(value => {
   const digits = value.replace(/\D/g, "");
@@ -21,12 +22,13 @@ export const passwordAccountProfile = createServerFn({ method: "POST" })
   .inputValidator((input: { access_token: string }) => z.object({ access_token: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
     const { createAccountAuthClient } = await import("./account.server");
-    const client = createAccountAuthClient(process.env["SUPABASE_URL"] ?? "", process.env["SUPABASE_PUBLISHABLE_KEY"] ?? "");
+    const { url, key } = serverPublicCloudConfig(process.env);
+    const client = createAccountAuthClient(url, key);
     const { data: auth, error } = await client.auth.getUser(data.access_token);
     if (error || !auth.user) throw new Error("Tafadhali ingia tena.");
     // Use the validated user's JWT for normal profile/role reads, never service access.
     const { createClient } = await import("@supabase/supabase-js");
-    const scoped = createClient(process.env["SUPABASE_URL"] ?? "", process.env["SUPABASE_PUBLISHABLE_KEY"] ?? "", {
+    const scoped = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: `Bearer ${data.access_token}` } },
     });

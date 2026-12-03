@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { normalizeTzPhone, receiptSms, WRITE_ROLES } from "./format";
+import { serverPublicCloudConfig } from "../cloud-public";
 
 async function admin() {
   return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
@@ -72,8 +73,8 @@ export const processOnlinePayment = createServerFn({ method: "POST" })
 export const sendReceiptSms = createServerFn({ method: "POST" })
   .inputValidator((i: { token: string; txId: string }) => z.object({ token: z.string(), txId: z.string().uuid() }).parse(i))
   .handler(async ({ data }) => {
-    const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-    const client = createClient(process.env["SUPABASE_URL"]!, key, {
+    const { url, key } = serverPublicCloudConfig(process.env);
+    const client = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: {
         headers: { Authorization: `Bearer ${data.token}` },

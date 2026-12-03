@@ -14,7 +14,7 @@ export function downloadReceiptPdf(r: ReceiptData) {
   doc.text(`Date: ${r.date}`, 6, y); y += 5;
   doc.text(`Name: ${r.name}`, 6, y); y += 5;
   doc.text(`Method: ${r.method}`, 6, y); y += 7;
-  r.items.forEach((i) => { doc.text(i.name, 6, y); doc.text(tzs(i.amount), 74, y, { align: "right" }); y += 5; });
+  r.items.forEach((item) => { doc.text(item.name, 6, y); doc.text(tzs(item.amount), 74, y, { align: "right" }); y += 5; });
   y += 2; doc.setFontSize(11); doc.text("Total", 6, y); doc.text(tzs(r.total), 74, y, { align: "right" }); y += 10;
   doc.setFontSize(8); doc.text("God bless you.", 40, y, { align: "center" });
   doc.save(`${r.receipt}.pdf`);
@@ -26,22 +26,31 @@ export function ReceiptView({ r }: { r: ReceiptData }) {
       <div className="flex justify-between"><span className="text-muted-foreground">Receipt</span><span className="font-semibold">{r.receipt}</span></div>
       <div className="flex justify-between"><span className="text-muted-foreground">Date</span><span>{r.date}</span></div>
       <div className="flex justify-between"><span className="text-muted-foreground">Name</span><span>{r.name}</span></div>
+      {r.phone && <div className="flex justify-between"><span className="text-muted-foreground">Phone</span><span>{r.phone}</span></div>}
       <div className="flex justify-between"><span className="text-muted-foreground">Method</span><span>{r.method}</span></div>
-      <div className="border-t pt-2 space-y-1">
-        {r.items.map((i) => <div key={i.name} className="flex justify-between"><span>{i.name}</span><span className="tabular-nums">{tzs(i.amount)}</span></div>)}
+      <div className="space-y-1 border-t pt-2">
+        {r.items.map((item) => <div key={item.name} className="flex justify-between"><span>{item.name}</span><span className="tabular-nums">{tzs(item.amount)}</span></div>)}
       </div>
       <div className="flex justify-between border-t pt-2 text-base font-bold"><span>Total</span><span className="tabular-nums text-primary">{tzs(r.total)}</span></div>
     </div>
   );
 }
 
-export function ReceiptDialog({ r, onClose }: { r: ReceiptData | null; onClose: () => void }) {
+export function ReceiptDialog({ r, onClose, onResend, sending = false, smsStatus }: {
+  r: ReceiptData | null;
+  onClose: () => void;
+  onResend?: () => void;
+  sending?: boolean;
+  smsStatus?: string;
+}) {
   return (
-    <Dialog open={!!r} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
+    <Dialog open={!!r} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="z-[80]">
         <DialogHeader><DialogTitle>Receipt</DialogTitle></DialogHeader>
         {r && <ReceiptView r={r} />}
-        <div className="flex gap-2 justify-end">
+        {smsStatus && <p className="text-xs text-muted-foreground">SMS status: {smsStatus}</p>}
+        <div className="flex flex-wrap justify-end gap-2">
+          {onResend && <Button variant="outline" disabled={sending} onClick={onResend}>{sending ? "Sending..." : "Resend SMS"}</Button>}
           <Button variant="outline" onClick={() => window.print()}>Print</Button>
           {r && <Button onClick={() => downloadReceiptPdf(r)}>Download PDF</Button>}
         </div>
@@ -51,7 +60,6 @@ export function ReceiptDialog({ r, onClose }: { r: ReceiptData | null; onClose: 
 }
 
 export function toReceipt(t: TxRow): ReceiptData {
-  return { receipt: t.receipt_number, date: t.transaction_date, name: t.members?.full_name ?? "", method: t.payment_method, total: Number(t.total_amount),
-    items: t.transaction_items.map((i) => ({ name: i.offering_categories?.name ?? "", amount: Number(i.amount) })) };
+  return { receipt: t.receipt_number, date: t.transaction_date, name: t.members?.full_name ?? "", phone: t.members?.phone_number, method: t.payment_method, total: Number(t.total_amount),
+    items: t.transaction_items.map((item) => ({ name: item.offering_categories?.name ?? "", amount: Number(item.amount) })) };
 }
-

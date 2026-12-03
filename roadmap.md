@@ -36,3 +36,10 @@
 - [x] Group church settings, exports, trends and project creation under Resource Mobilization below Treasury.
 - [x] Move module role assignment to superadmin-only Settings; remove Treasury Roles.
 - [x] Enforce module permissions in Cloud; verify superadmin role write/read/revoke, project creation, exports and desktop/mobile layouts; 11 permission/treasury tests passed. A separate non-superadmin browser account test was declined.
+## Vercel and member operations
+- [ ] Diagnose and fix Vercel authentication/database runtime configuration and deployment output.
+- [ ] Give the user exact Vercel environment-variable steps; public variables are currently not configured.
+- [x] Complete period-based treasurer receipt review, including receipt SMS resend.
+- [ ] Add full member management and reusable searchable member selection.
+- [ ] Improve Excel upload recognition, unregistered-member reporting, automatic receipts/SMS and final results.
+- [ ] Run targeted tests, browser checks and commit all changes for Vercel auto-deployment.
