@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_server_keys: {
+        Row: {
+          id: number
+          key_hash: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          key_hash: string
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          key_hash?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
@@ -272,28 +291,34 @@ export type Database = {
       }
       otp_codes: {
         Row: {
+          claimed_at: string | null
           created_at: string
           expires_at: string
           id: string
           otp: string
           phone: string
+          used_by: string | null
           verified: boolean
         }
         ComputedFields: never
         Insert: {
+          claimed_at?: string | null
           created_at?: string
           expires_at?: string
           id?: string
           otp: string
           phone: string
+          used_by?: string | null
           verified?: boolean
         }
         Update: {
+          claimed_at?: string | null
           created_at?: string
           expires_at?: string
           id?: string
           otp?: string
           phone?: string
+          used_by?: string | null
           verified?: boolean
         }
         Relationships: []
@@ -640,6 +665,40 @@ export type Database = {
       }
       request_void: {
         Args: { _reason: string; _tx: string }
+        Returns: undefined
+      }
+      srv_check_key: { Args: { _key: string }; Returns: undefined }
+      srv_lookup_member_name: {
+        Args: { _key: string; _phone: string }
+        Returns: string
+      }
+      srv_online_offering: {
+        Args: {
+          _full_name: string
+          _items: Json
+          _key: string
+          _network: string
+          _phone: string
+        }
+        Returns: Json
+      }
+      srv_otp_check: {
+        Args: { _key: string; _otp: string; _phone: string }
+        Returns: boolean
+      }
+      srv_otp_claim: {
+        Args: { _key: string; _otp: string; _phone: string }
+        Returns: string
+      }
+      srv_otp_issue: { Args: { _key: string; _phone: string }; Returns: Json }
+      srv_otp_release: {
+        Args: { _id: string; _key: string }
+        Returns: undefined
+      }
+      srv_otp_void: { Args: { _id: string; _key: string }; Returns: undefined }
+      srv_receipt_data: { Args: { _key: string; _tx: string }; Returns: Json }
+      srv_set_sms_status: {
+        Args: { _key: string; _response: string; _status: string; _tx: string }
         Returns: undefined
       }
     }
